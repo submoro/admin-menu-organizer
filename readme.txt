@@ -2,9 +2,9 @@
 Contributors: submoro
 Tags: admin menu, menu order, sidebar, accordion, admin
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,12 @@ Your sidebar returns to exactly how WordPress renders it by default, with no res
 
 == Changelog ==
 
+= 1.1.4 =
+* Tested with WordPress 7.2.
+* If the older "admin-menu-categories" folder is still active when this version is activated, the plugin now shows a notice instead of crashing the admin. Saved groups carry over because the settings names did not change.
+* Security hardening: the settings the plugin hands to its script are now encoded so that no stored text can end the script block early.
+* The saved layouts are no longer loaded on every front-end page view. They are only needed in the admin, so they are now stored without autoload.
+
 = 1.1.3 =
 * Tested with WordPress 7.1.
 
@@ -157,6 +163,9 @@ Your sidebar returns to exactly how WordPress renders it by default, with no res
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.4 =
+Hardening release, tested with WordPress 7.2. No settings change.
 
 = 1.1.3 =
 Compatibility update for WordPress 7.1.

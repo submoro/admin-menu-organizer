@@ -3,7 +3,7 @@
  * Plugin Name:       Archinest Sidebar Categories
  * Plugin URI:        https://www.archinest.net/wp-plugins
  * Description:       Groups WordPress admin menu items into named, collapsible categories. Auto-sorts known plugins and lets you rearrange everything by drag and drop.
- * Version:           1.1.3
+ * Version:           1.1.4
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Moamen Elabd
@@ -37,7 +37,26 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AMORG_VERSION', '1.1.3' );
+/*
+ * Another copy of this plugin is already loaded, for example the pre-release
+ * "admin-menu-categories" folder this plugin was renamed from. Declaring the
+ * same constants and functions twice is a fatal error that takes the whole
+ * admin down, so stand aside and say why. The functions below are wrapped
+ * in function_exists() because PHP declares unconditional top-level functions
+ * before this guard can run. Saved layouts are shared, because
+ * the option names did not change with the rename.
+ */
+if ( defined( 'AMORG_VERSION' ) ) {
+	add_action(
+		'admin_notices',
+		function () {
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Archinest Sidebar Categories is installed twice. Deactivate the older copy; your saved groups carry over.', 'archinest-sidebar-categories' ) . '</p></div>';
+		}
+	);
+	return;
+}
+
+define( 'AMORG_VERSION', '1.1.4' );
 define( 'AMORG_MIN_PHP', '7.4' );
 define( 'AMORG_MIN_WP', '6.4' );
 define( 'AMORG_PLUGIN_FILE', __FILE__ );
@@ -45,112 +64,120 @@ define( 'AMORG_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AMORG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AMORG_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
-/**
- * Checks whether the host meets the plugin's minimum PHP and WordPress versions.
- *
- * @since 1.0.0
- *
- * @return string Empty string when requirements are met, otherwise the name of
- *                the unmet requirement, either 'php' or 'wp'.
- */
-function amorg_unmet_requirement() {
-	if ( version_compare( PHP_VERSION, AMORG_MIN_PHP, '<' ) ) {
-		return 'php';
-	}
+if ( ! function_exists( 'amorg_unmet_requirement' ) ) {
+	/**
+	 * Checks whether the host meets the plugin's minimum PHP and WordPress versions.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string Empty string when requirements are met, otherwise the name of
+	 *                the unmet requirement, either 'php' or 'wp'.
+	 */
+	function amorg_unmet_requirement() {
+		if ( version_compare( PHP_VERSION, AMORG_MIN_PHP, '<' ) ) {
+			return 'php';
+		}
 
-	if ( version_compare( get_bloginfo( 'version' ), AMORG_MIN_WP, '<' ) ) {
-		return 'wp';
-	}
+		if ( version_compare( get_bloginfo( 'version' ), AMORG_MIN_WP, '<' ) ) {
+			return 'wp';
+		}
 
-	return '';
+		return '';
+	}
 }
 
-/**
- * Renders an admin notice explaining why the plugin did not load.
- *
- * @since 1.0.0
- *
- * @return void
- */
-function amorg_render_requirement_notice() {
-	$unmet = amorg_unmet_requirement();
+if ( ! function_exists( 'amorg_render_requirement_notice' ) ) {
+	/**
+	 * Renders an admin notice explaining why the plugin did not load.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
+	function amorg_render_requirement_notice() {
+		$unmet = amorg_unmet_requirement();
 
-	if ( '' === $unmet || ! current_user_can( 'activate_plugins' ) ) {
-		return;
-	}
+		if ( '' === $unmet || ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
 
-	if ( 'php' === $unmet ) {
-		$message = sprintf(
-			/* translators: 1: Required PHP version, 2: PHP version running on the server. */
-			__( 'Archinest Sidebar Categories requires PHP %1$s or newer. This site is running PHP %2$s, so the plugin has not been loaded.', 'archinest-sidebar-categories' ),
-			AMORG_MIN_PHP,
-			PHP_VERSION
+		if ( 'php' === $unmet ) {
+			$message = sprintf(
+				/* translators: 1: Required PHP version, 2: PHP version running on the server. */
+				__( 'Archinest Sidebar Categories requires PHP %1$s or newer. This site is running PHP %2$s, so the plugin has not been loaded.', 'archinest-sidebar-categories' ),
+				AMORG_MIN_PHP,
+				PHP_VERSION
+			);
+		} else {
+			$message = sprintf(
+				/* translators: 1: Required WordPress version, 2: WordPress version running on the site. */
+				__( 'Archinest Sidebar Categories requires WordPress %1$s or newer. This site is running WordPress %2$s, so the plugin has not been loaded.', 'archinest-sidebar-categories' ),
+				AMORG_MIN_WP,
+				get_bloginfo( 'version' )
+			);
+		}
+
+		printf(
+			'<div class="notice notice-error"><p>%s</p></div>',
+			esc_html( $message )
 		);
-	} else {
-		$message = sprintf(
-			/* translators: 1: Required WordPress version, 2: WordPress version running on the site. */
-			__( 'Archinest Sidebar Categories requires WordPress %1$s or newer. This site is running WordPress %2$s, so the plugin has not been loaded.', 'archinest-sidebar-categories' ),
-			AMORG_MIN_WP,
-			get_bloginfo( 'version' )
-		);
 	}
-
-	printf(
-		'<div class="notice notice-error"><p>%s</p></div>',
-		esc_html( $message )
-	);
 }
 
-/**
- * Registers the PSR-4-style autoloader for the AMORG namespace.
- *
- * Maps namespaced class names onto the WordPress file-naming convention, so
- * AMORG\Menu_Reader resolves to includes/class-menu-reader.php and
- * AMORG\Admin\Settings_Page resolves to includes/admin/class-settings-page.php.
- *
- * @since 1.0.0
- *
- * @param string $class_name Fully qualified class name being autoloaded.
- * @return void
- */
-function amorg_autoload( $class_name ) {
-	if ( 0 !== strpos( $class_name, 'AMORG\\' ) ) {
-		return;
-	}
+if ( ! function_exists( 'amorg_autoload' ) ) {
+	/**
+	 * Registers the PSR-4-style autoloader for the AMORG namespace.
+	 *
+	 * Maps namespaced class names onto the WordPress file-naming convention, so
+	 * AMORG\Menu_Reader resolves to includes/class-menu-reader.php and
+	 * AMORG\Admin\Settings_Page resolves to includes/admin/class-settings-page.php.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $class_name Fully qualified class name being autoloaded.
+	 * @return void
+	 */
+	function amorg_autoload( $class_name ) {
+		if ( 0 !== strpos( $class_name, 'AMORG\\' ) ) {
+			return;
+		}
 
-	$relative = substr( $class_name, strlen( 'AMORG\\' ) );
-	$parts    = explode( '\\', $relative );
-	$class    = array_pop( $parts );
+		$relative = substr( $class_name, strlen( 'AMORG\\' ) );
+		$parts    = explode( '\\', $relative );
+		$class    = array_pop( $parts );
 
-	$directory = '';
-	foreach ( $parts as $part ) {
-		$directory .= strtolower( str_replace( '_', '-', $part ) ) . '/';
-	}
+		$directory = '';
+		foreach ( $parts as $part ) {
+			$directory .= strtolower( str_replace( '_', '-', $part ) ) . '/';
+		}
 
-	$file = AMORG_PLUGIN_DIR . 'includes/' . $directory . 'class-'
-		. strtolower( str_replace( '_', '-', $class ) ) . '.php';
+		$file = AMORG_PLUGIN_DIR . 'includes/' . $directory . 'class-'
+			. strtolower( str_replace( '_', '-', $class ) ) . '.php';
 
-	if ( is_readable( $file ) ) {
-		require_once $file;
+		if ( is_readable( $file ) ) {
+			require_once $file;
+		}
 	}
 }
 
 spl_autoload_register( 'amorg_autoload' );
 
-/**
- * Boots the plugin once all other plugins have loaded.
- *
- * @since 1.0.0
- *
- * @return void
- */
-function amorg_bootstrap() {
-	if ( '' !== amorg_unmet_requirement() ) {
-		add_action( 'admin_notices', 'amorg_render_requirement_notice' );
-		return;
-	}
+if ( ! function_exists( 'amorg_bootstrap' ) ) {
+	/**
+	 * Boots the plugin once all other plugins have loaded.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
+	function amorg_bootstrap() {
+		if ( '' !== amorg_unmet_requirement() ) {
+			add_action( 'admin_notices', 'amorg_render_requirement_notice' );
+			return;
+		}
 
-	AMORG\Plugin::instance()->boot();
+		AMORG\Plugin::instance()->boot();
+	}
 }
 
 add_action( 'plugins_loaded', 'amorg_bootstrap' );
