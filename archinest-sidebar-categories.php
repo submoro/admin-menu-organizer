@@ -37,6 +37,23 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/*
+ * Another copy of this plugin is already loaded, for example the pre-release
+ * "admin-menu-categories" folder this plugin was renamed from. Declaring the
+ * same constants and functions twice is a fatal error that takes the whole
+ * admin down, so stand aside and say why. Saved layouts are shared, because
+ * the option names did not change with the rename.
+ */
+if ( defined( 'AMORG_VERSION' ) ) {
+	add_action(
+		'admin_notices',
+		function () {
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Archinest Sidebar Categories is installed twice. Deactivate the older copy; your saved groups carry over.', 'archinest-sidebar-categories' ) . '</p></div>';
+		}
+	);
+	return;
+}
+
 define( 'AMORG_VERSION', '1.1.4' );
 define( 'AMORG_MIN_PHP', '7.4' );
 define( 'AMORG_MIN_WP', '6.4' );

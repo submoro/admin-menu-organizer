@@ -123,6 +123,7 @@ Your sidebar returns to exactly how WordPress renders it by default, with no res
 
 = 1.1.4 =
 * Tested with WordPress 7.2.
+* If the older "admin-menu-categories" folder is still active when this version is activated, the plugin now shows a notice instead of crashing the admin. Saved groups carry over because the settings names did not change.
 * Security hardening: the settings the plugin hands to its script are now encoded so that no stored text can end the script block early.
 * The saved layouts are no longer loaded on every front-end page view. They are only needed in the admin, so they are now stored without autoload.
 

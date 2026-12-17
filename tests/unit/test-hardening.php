@@ -76,4 +76,17 @@ final class Test_Hardening extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( '/\b(wp_remote_(get|post|request)|curl_exec|unserialize|eval|innerHTML|document\.write)\s*[(=]/', $code, basename( $file ) );
 		}
 	}
+
+	/**
+	 * A second copy of the plugin must stand aside rather than redeclare constants and functions.
+	 */
+	public function test_main_file_guards_against_a_second_copy(): void {
+		$source = $this->source( 'archinest-sidebar-categories.php' );
+
+		$guard = strpos( $source, "if ( defined( 'AMORG_VERSION' ) )" );
+		$first = strpos( $source, "define( 'AMORG_VERSION'" );
+
+		$this->assertNotFalse( $guard );
+		$this->assertLessThan( $first, $guard );
+	}
 }
