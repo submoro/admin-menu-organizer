@@ -31,7 +31,8 @@ What you get:
   editor, which sit under a different menu slug, it may stay closed). A collapsed group
   shows the combined update count of the items inside it.
 - **A filter box** at the top of the sidebar, shown when the menu has eight or more
-  rows. Type part of a name and only the matching items and their groups stay visible.
+  rows and the sidebar is not folded (it is hidden when WordPress folds the menu to icons).
+  Type part of a name and only the matching items and their groups stay visible.
 - **A settings screen** (Settings, Sidebar Categories) to drag items between groups,
   rename and reorder groups, pick icons and choose which start open. Every item also has a
   "Move to group" control, so a layout can be built without a mouse (it moves an item
@@ -125,7 +126,7 @@ removes an item, and never touches a capability.
 - Recognises plugins on sight and files them correctly — including plugins it has
   never heard of, see [Detection](#detection).
 - Full drag-and-drop override, plus a "Move to group" control on every item for keyboard use.
-- Per-user open/closed memory; the group containing the current page always opens.
+- Per-user open/closed memory; the group containing the current page opens automatically (not on screens that sit outside any group's items, such as the post editor).
 - Collapsed groups show an aggregated update-count badge.
 - Site-wide default, optional per-role layouts, optional per-user personalisation.
 
