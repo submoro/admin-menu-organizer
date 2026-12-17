@@ -9,6 +9,40 @@ everything else by drag and drop.
 
 ---
 
+## What it does
+
+A site with a dozen plugins ends up with a wp-admin sidebar that is one long,
+unsorted list. This plugin sorts that list into named groups (Content, Commerce,
+SEO & Marketing, Security & Backup and so on) that open and close. Nothing is
+removed or renamed: every item is still there, one click away.
+
+| Before: plugin off | After: plugin on |
+|---|---|
+| ![Dashboard with a long, flat sidebar](docs/screenshots/sidebar-before.png) | ![Dashboard with the sidebar grouped into collapsible categories](docs/screenshots/sidebar-after.png) |
+
+Both shots are the same demo site (WordPress 7.2, WooCommerce, Yoast SEO, Elementor,
+WPForms, WP Mail SMTP, UpdraftPlus and a few more) at 1440x900. Nothing was
+configured for the "after" shot: the groups come from the built-in detection.
+
+What you get:
+
+- **Groups that open and close.** Each group remembers, per user, whether it was
+  open. The group that holds the page you are on always opens. A collapsed group
+  shows the combined update count of the items inside it.
+- **A filter box** at the top of the sidebar. Type part of a name and only the
+  matching items and their groups stay visible.
+- **A settings screen** (Settings, Sidebar Categories) to drag items between groups,
+  rename and reorder groups, pick icons and choose which start open. Every drag has
+  a keyboard equivalent.
+- **Per-role layouts.** A role can inherit the site-wide arrangement or have its own.
+- **Personal layouts.** If allowed, each user can arrange their own sidebar without
+  affecting anyone else.
+- **Export and import** the layout as JSON to move it between sites.
+
+| One group open, others collapsed | Filter box: typing "mail" |
+|---|---|
+| ![Sidebar with SEO and Security groups open](docs/screenshots/sidebar-expanded.png) | ![Sidebar filtered to WP Mail SMTP](docs/screenshots/sidebar-filter.png) |
+
 ## Installation
 
 Not yet on the WordPress.org directory, so install it from a zip for now.
@@ -79,7 +113,7 @@ a top-level item to `wp-admin`'s sidebar. The result is a flat, unsorted list
 several screens long, with an SEO plugin next to a mail-delivery plugin next to a
 firewall. There is no grouping and no way to impose order without editing code.
 
-## What this does
+## What it changes and what it leaves alone
 
 It **reorders and decorates** the existing menu. It never rebuilds it, never
 removes an item, and never touches a capability.
