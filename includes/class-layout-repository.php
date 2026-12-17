@@ -222,7 +222,7 @@ final class Layout_Repository {
 	public static function save_site_layout( $raw, Menu_Reader $reader ): array {
 		$layout = self::prepare( $raw, $reader );
 
-		update_option( Plugin::OPTION_LAYOUT, $layout );
+		update_option( Plugin::OPTION_LAYOUT, $layout, false );
 		self::flush();
 
 		return $layout;
@@ -251,7 +251,7 @@ final class Layout_Repository {
 		$layout           = self::prepare( $raw, $reader );
 		$presets[ $role ] = $layout;
 
-		update_option( Plugin::OPTION_ROLE_LAYOUTS, $presets );
+		update_option( Plugin::OPTION_ROLE_LAYOUTS, $presets, false );
 		self::flush();
 
 		return $layout;
@@ -274,7 +274,7 @@ final class Layout_Repository {
 
 		unset( $presets[ Layout_Sanitizer::sanitize_key( $role ) ] );
 
-		update_option( Plugin::OPTION_ROLE_LAYOUTS, $presets );
+		update_option( Plugin::OPTION_ROLE_LAYOUTS, $presets, false );
 		self::flush();
 	}
 

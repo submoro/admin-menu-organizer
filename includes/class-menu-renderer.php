@@ -169,7 +169,7 @@ final class Menu_Renderer {
 
 		wp_add_inline_script(
 			'amorg-admin-menu',
-			'window.amorgMenu = ' . wp_json_encode( $data ) . ';',
+			'window.amorgMenu = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';',
 			'before'
 		);
 	}
