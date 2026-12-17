@@ -26,14 +26,16 @@ configured for the "after" shot: the groups come from the built-in detection.
 
 What you get:
 
-- **Groups that open and close.** Each group remembers, per user, whether it was
-  open. The group that holds the page you are on always opens. A collapsed group
+- **Groups that open and close.** Each user's collapsed groups are remembered between page loads.
+  The group that holds the page you are on opens automatically (on screens such as the post
+  editor, which sit under a different menu slug, it may stay closed). A collapsed group
   shows the combined update count of the items inside it.
-- **A filter box** at the top of the sidebar. Type part of a name and only the
-  matching items and their groups stay visible.
+- **A filter box** at the top of the sidebar, shown when the menu has eight or more
+  rows. Type part of a name and only the matching items and their groups stay visible.
 - **A settings screen** (Settings, Sidebar Categories) to drag items between groups,
-  rename and reorder groups, pick icons and choose which start open. Every drag has
-  a keyboard equivalent.
+  rename and reorder groups, pick icons and choose which start open. Every item also has a
+  "Move to group" control, so a layout can be built without a mouse (it moves an item
+  into a group; fine ordering inside a group is by drag).
 - **Per-role layouts.** A role can inherit the site-wide arrangement or have its own.
 - **Personal layouts.** If allowed, each user can arrange their own sidebar without
   affecting anyone else.
@@ -122,7 +124,7 @@ removes an item, and never touches a capability.
   Security, Performance, Users, Integrations, Tools.
 - Recognises plugins on sight and files them correctly — including plugins it has
   never heard of, see [Detection](#detection).
-- Full drag-and-drop override, with a keyboard equivalent for every drag.
+- Full drag-and-drop override, plus a "Move to group" control on every item for keyboard use.
 - Per-user open/closed memory; the group containing the current page always opens.
 - Collapsed groups show an aggregated update-count badge.
 - Site-wide default, optional per-role layouts, optional per-user personalisation.
