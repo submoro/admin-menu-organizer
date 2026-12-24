@@ -265,4 +265,52 @@ final class Test_Layout_Repository_Save extends TestCase {
 		$this->assertSame( array( 'edit.php', 'upload.php' ), $this->items_of( $saved, 'content' ) );
 		$this->assertSame( array( 'options-general.php' ), $this->items_of( $saved, 'tools' ) );
 	}
+
+	/**
+	 * An explicit assignment beats an inherited one.
+	 */
+	public function test_explicit_move_beats_inherited_items(): void {
+		$payload = array(
+			'schema' => 2,
+			'groups' => array(
+				array(
+					'id'    => 'content',
+					'label' => 'Only a label',
+				),
+				array(
+					'id'    => 'tools',
+					'items' => array( 'upload.php' ),
+				),
+			),
+		);
+
+		$saved = Layout_Repository::save_site_layout( $payload, $this->rest_reader() );
+
+		$this->assertSame( array( 'edit.php' ), $this->items_of( $saved, 'content' ) );
+		$this->assertSame( array( 'upload.php' ), $this->items_of( $saved, 'tools' ) );
+	}
+
+	/**
+	 * Callers can tell a rejected save from an accepted one.
+	 */
+	public function test_accepts_reports_rejection(): void {
+		$this->assertFalse(
+			Layout_Repository::accepts(
+				array(
+					'schema' => 2,
+					'groups' => array(),
+				),
+				$this->rest_reader()
+			)
+		);
+		$this->assertTrue(
+			Layout_Repository::accepts(
+				array(
+					'schema' => 2,
+					'groups' => array( array( 'id' => 'content' ) ),
+				),
+				$this->rest_reader()
+			)
+		);
+	}
 }

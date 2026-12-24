@@ -515,6 +515,22 @@ final class Layout_Repository {
 	}
 
 	/**
+	 * Whether a save of this input would be accepted rather than ignored.
+	 *
+	 * Lets a caller tell a rejected save from a successful one, since a
+	 * rejected save returns the stored layout.
+	 *
+	 * @since 1.1.6
+	 *
+	 * @param mixed       $raw    Untrusted incoming layout.
+	 * @param Menu_Reader $reader Reader over the live menu.
+	 * @return bool
+	 */
+	public static function accepts( $raw, Menu_Reader $reader ): bool {
+		return null !== self::merge_into( get_option( Plugin::OPTION_LAYOUT, array() ), $raw, $reader );
+	}
+
+	/**
 	 * Merges an incoming layout into the one already stored.
 	 *
 	 * Every save goes through here, so a save can add to or rearrange what is
@@ -553,6 +569,19 @@ final class Layout_Repository {
 			$prior[ $group['id'] ] = $group;
 		}
 
+		// Slugs the payload assigns explicitly. These win over inherited ones.
+		$explicit = array();
+
+		foreach ( (array) ( $incoming['groups'] ?? array() ) as $group ) {
+			if ( is_array( $group ) && isset( $group['items'] ) && is_array( $group['items'] ) ) {
+				foreach ( $group['items'] as $slug ) {
+					if ( is_string( $slug ) ) {
+						$explicit[] = $slug;
+					}
+				}
+			}
+		}
+
 		$merged = array();
 
 		foreach ( (array) ( $incoming['groups'] ?? array() ) as $group ) {
@@ -567,6 +596,10 @@ final class Layout_Repository {
 			}
 
 			if ( isset( $prior[ $id ] ) ) {
+				if ( ! isset( $group['items'] ) || ! is_array( $group['items'] ) ) {
+					$prior[ $id ]['items'] = array_values( array_diff( (array) ( $prior[ $id ]['items'] ?? array() ), $explicit ) );
+				}
+
 				$group = array_merge( $prior[ $id ], $group );
 			}
 
@@ -579,6 +612,11 @@ final class Layout_Repository {
 		// nothing to apply.
 		if ( empty( $merged ) ) {
 			return null;
+		}
+
+		foreach ( $prior as $id => $group ) {
+			$group['items'] = array_values( array_diff( (array) ( $group['items'] ?? array() ), $explicit ) );
+			$prior[ $id ]   = $group;
 		}
 
 		$merged = array_merge( $merged, array_values( $prior ) );

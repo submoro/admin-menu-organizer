@@ -549,6 +549,10 @@ final class Settings_Page {
 			return false;
 		}
 
+		if ( ! Layout_Repository::accepts( $decoded, $reader ) ) {
+			return false;
+		}
+
 		$saved = Layout_Repository::save_site_layout( $decoded, $reader );
 
 		return ! empty( $saved['groups'] );
