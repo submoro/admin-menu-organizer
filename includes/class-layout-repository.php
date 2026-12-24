@@ -220,7 +220,13 @@ final class Layout_Repository {
 	 * @return array The sanitised layout as stored.
 	 */
 	public static function save_site_layout( $raw, Menu_Reader $reader ): array {
-		$layout = self::prepare( $raw, $reader );
+		$stored = get_option( Plugin::OPTION_LAYOUT, array() );
+		$layout = self::merge_into( $stored, $raw, $reader );
+
+		if ( null === $layout ) {
+			// Unusable input. Report what is stored and change nothing.
+			return self::prepare( $stored, $reader );
+		}
 
 		update_option( Plugin::OPTION_LAYOUT, $layout, false );
 		self::flush();
@@ -247,8 +253,13 @@ final class Layout_Repository {
 
 		$presets = get_option( Plugin::OPTION_ROLE_LAYOUTS, array() );
 		$presets = is_array( $presets ) ? $presets : array();
+		$stored  = $presets[ $role ] ?? array();
+		$layout  = self::merge_into( $stored, $raw, $reader );
 
-		$layout           = self::prepare( $raw, $reader );
+		if ( null === $layout ) {
+			return self::prepare( $stored, $reader );
+		}
+
 		$presets[ $role ] = $layout;
 
 		update_option( Plugin::OPTION_ROLE_LAYOUTS, $presets, false );
@@ -293,7 +304,12 @@ final class Layout_Repository {
 			return Migrations::empty_layout();
 		}
 
-		$layout = self::prepare( $raw, $reader );
+		$stored = get_user_meta( $user_id, Plugin::META_USER_LAYOUT, true );
+		$layout = self::merge_into( $stored, $raw, $reader );
+
+		if ( null === $layout ) {
+			return self::prepare( $stored, $reader );
+		}
 
 		update_user_meta( $user_id, Plugin::META_USER_LAYOUT, $layout );
 		self::flush();
@@ -496,6 +512,162 @@ final class Layout_Repository {
 		$layout['groups'] = $groups;
 
 		return $layout;
+	}
+
+	/**
+	 * Whether a save of this input would be accepted rather than ignored.
+	 *
+	 * Lets a caller tell a rejected save from a successful one, since a
+	 * rejected save returns the stored layout.
+	 *
+	 * @since 1.1.6
+	 *
+	 * @param mixed       $raw    Untrusted incoming layout.
+	 * @param Menu_Reader $reader Reader over the live menu.
+	 * @return bool
+	 */
+	public static function accepts( $raw, Menu_Reader $reader ): bool {
+		return null !== self::merge_into( get_option( Plugin::OPTION_LAYOUT, array() ), $raw, $reader );
+	}
+
+	/**
+	 * Merges an incoming layout into the one already stored.
+	 *
+	 * Every save goes through here, so a save can add to or rearrange what is
+	 * stored but can never blank it:
+	 *
+	 * - Input that is not a layout, or names no usable group, returns null and
+	 *   the caller writes nothing.
+	 * - A group in the payload without an items list keeps its stored items, and
+	 *   one without a label, icon or open state keeps those too.
+	 * - A stored group the payload does not mention is kept, after the groups
+	 *   that were sent.
+	 * - A slug is accepted when it is in the live menu or already assigned in
+	 *   the stored layout. REST requests and cron run without the admin menu
+	 *   being built, so the live menu is empty there and would otherwise
+	 *   discard every item. Slugs that are not live are filtered again on read.
+	 *
+	 * @since 1.1.6
+	 *
+	 * @param mixed       $stored Stored layout, in any schema.
+	 * @param mixed       $raw    Untrusted incoming layout.
+	 * @param Menu_Reader $reader Reader over the live menu.
+	 * @return array|null Sanitised layout to store, or null when nothing should be written.
+	 */
+	private static function merge_into( $stored, $raw, Menu_Reader $reader ): ?array {
+		if ( ! is_array( $raw ) || empty( $raw['groups'] ) || ! is_array( $raw['groups'] ) ) {
+			return null;
+		}
+
+		$known    = Categories::ids();
+		$existing = Layout_Sanitizer::sanitize( Migrations::migrate( $stored ), $known, self::stored_slugs( $stored ) );
+		$incoming = Migrations::migrate( $raw );
+
+		$prior = array();
+
+		foreach ( $existing['groups'] as $group ) {
+			$prior[ $group['id'] ] = $group;
+		}
+
+		// Slugs the payload assigns explicitly. These win over inherited ones.
+		$explicit = array();
+
+		foreach ( (array) ( $incoming['groups'] ?? array() ) as $group ) {
+			if ( is_array( $group ) && isset( $group['items'] ) && is_array( $group['items'] ) ) {
+				foreach ( $group['items'] as $slug ) {
+					if ( is_string( $slug ) ) {
+						$explicit[] = $slug;
+					}
+				}
+			}
+		}
+
+		$merged = array();
+
+		foreach ( (array) ( $incoming['groups'] ?? array() ) as $group ) {
+			if ( ! is_array( $group ) || ! isset( $group['id'] ) || ! is_string( $group['id'] ) ) {
+				continue;
+			}
+
+			$id = Layout_Sanitizer::sanitize_key( $group['id'] );
+
+			if ( '' === $id || ! in_array( $id, $known, true ) ) {
+				continue;
+			}
+
+			if ( isset( $prior[ $id ] ) ) {
+				if ( ! isset( $group['items'] ) || ! is_array( $group['items'] ) ) {
+					$prior[ $id ]['items'] = array_values( array_diff( (array) ( $prior[ $id ]['items'] ?? array() ), $explicit ) );
+				}
+
+				$group = array_merge( $prior[ $id ], $group );
+			}
+
+			$group['id'] = $id;
+			$merged[]    = $group;
+			unset( $prior[ $id ] );
+		}
+
+		// Nothing in the payload named a group this plugin knows, so there is
+		// nothing to apply.
+		if ( empty( $merged ) ) {
+			return null;
+		}
+
+		foreach ( $prior as $id => $group ) {
+			$group['items'] = array_values( array_diff( (array) ( $group['items'] ?? array() ), $explicit ) );
+			$prior[ $id ]   = $group;
+		}
+
+		$merged = array_merge( $merged, array_values( $prior ) );
+
+		$incoming['groups'] = $merged;
+
+		if ( ! isset( $incoming['ungrouped_label'] ) && isset( $existing['ungrouped_label'] ) ) {
+			$incoming['ungrouped_label'] = $existing['ungrouped_label'];
+		}
+
+		$live = array_merge( $reader->organizable_slugs(), self::stored_slugs( $stored ) );
+		$out  = Layout_Sanitizer::sanitize( $incoming, $known, $live );
+
+		if ( empty( $out['groups'] ) ) {
+			return null;
+		}
+
+		$defaults = array();
+
+		foreach ( Categories::definitions() as $definition ) {
+			$defaults[ $definition['id'] ] = $definition['label'];
+		}
+
+		return Migrations::normalise_labels( $out, $defaults );
+	}
+
+	/**
+	 * Lists every slug assigned in a stored layout.
+	 *
+	 * @since 1.1.6
+	 *
+	 * @param mixed $stored Stored layout, in any schema.
+	 * @return string[]
+	 */
+	private static function stored_slugs( $stored ): array {
+		$slugs  = array();
+		$stored = Migrations::migrate( $stored );
+
+		foreach ( (array) ( $stored['groups'] ?? array() ) as $group ) {
+			if ( ! is_array( $group ) ) {
+				continue;
+			}
+
+			foreach ( (array) ( $group['items'] ?? array() ) as $slug ) {
+				if ( is_string( $slug ) && '' !== $slug ) {
+					$slugs[] = $slug;
+				}
+			}
+		}
+
+		return $slugs;
 	}
 
 	/**
