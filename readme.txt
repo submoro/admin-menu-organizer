@@ -4,7 +4,7 @@ Tags: admin menu, menu order, sidebar, accordion, admin
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.4
+Stable tag: 1.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,72 +121,18 @@ Your sidebar returns to exactly how WordPress renders it by default, with no res
 
 == Changelog ==
 
-= 1.1.4 =
-* Tested with WordPress 7.2.
-* If the older "admin-menu-categories" folder is still active when this version is activated, the plugin now shows a notice instead of crashing the admin. Saved groups carry over because the settings names did not change.
-* Security hardening: the settings the plugin hands to its script are now encoded so that no stored text can end the script block early.
-* The saved layouts are no longer loaded on every front-end page view. They are only needed in the admin, so they are now stored without autoload.
+= 1.1.6 =
+* Fixed: saving a layout could erase your menu assignments. A save sent from outside the settings screen, such as a REST request, or one with missing or invalid data, is now checked against what is already stored and merged into it. Groups and items the request does not mention are kept, and an unusable request changes nothing.
+* Fixed: saving a role preset or a personal layout follows the same rules, and items belonging to a plugin that is temporarily deactivated keep their group.
+* Admin notices are now shown only where they are needed, on the Plugins screen and this plugin's own settings page, and can be dismissed.
 
-= 1.1.3 =
-* Tested with WordPress 7.1.
-
-= 1.1.2 =
-* Renamed to Archinest Sidebar Categories, to keep the name distinct from other admin-menu plugins. Saved arrangements are kept.
-* The stylesheet the plugin generates for your group names and icons is now added through WordPress's own enqueue system rather than written into the page, which is what the directory asks of every plugin.
-* Translations are no longer bundled. WordPress.org generates them per language from translate.wordpress.org and delivers them automatically, so shipping our own copy only got in the way.
-
-= 1.1.1 =
-* Fixed: long group names broke in the middle of a word. "Integrations" rendered as "INTEGRATION" above a lone "S", and "Tools & Settings" ran to four lines ending in "GS". Names now wrap between words, and a name too long for two lines is shortened with an ellipsis rather than growing the row without limit. The full name is shown on hover.
-* Group names have more room to begin with: the header row spends fewer pixels on spacing and on the update badge, which is enough for every default name to fit on one or two lines.
-* The line connecting a group's items was too faint to see against the default colour scheme, so the indent was doing the work of showing the hierarchy on its own. It is now visible.
-* Filtering keeps the heading of each group that has a match, so a result tells you which category it came from instead of appearing in an unlabelled list. Headings with no matches are hidden, as before.
-
-= 1.1.0 =
-* New: a filter box at the top of the sidebar. Start typing and the menu narrows to matching items across every group, open or closed. Escape clears it, Enter follows the first match.
-* Expanding a group now scrolls it to the top of the sidebar, so what you just opened is where you are looking.
-* Long group names wrap onto a second line instead of being cut off with an ellipsis. This holds for names you type as well as the defaults.
-* The member indent is now also written inline on every page load, so a cached stylesheet can no longer leave the sidebar looking flat.
-
-= 1.0.3 =
-* Stylesheet and script URLs now change whenever the files change, not only when the version number does. On a server with a stale OPcache this was making an update look like it had applied while the old styles were still being served.
-
-= 1.0.2 =
-* Group members are now indented beneath their group header, with a connecting rule, so the sidebar reads as a two-level tree rather than a flat list with headings in it.
-* Fix group names still showing clipped after updating from 1.0.0. Names are now corrected on read, not only during the schema migration, which missed layouts saved after the update.
-
-= 1.0.1 =
-* Detect MultiVendorX, WoodMart, WPML and CookieYes, which previously fell into the Other group. Adds the XTemos, MultiVendorX and WPML vendor prefixes so related screens are recognised too.
-* Fix the Comments menu label, which read "Comments 0 Comments in moderation".
-* Shorten the default group names so they are no longer clipped in the sidebar. Groups you renamed yourself are left alone.
-
-= 1.0.0 =
-* Initial release.
+= 1.1.5 =
+* First release in the WordPress.org plugin directory.
 
 == Upgrade Notice ==
 
-= 1.1.4 =
-Hardening release, tested with WordPress 7.2. No settings change.
+= 1.1.6 =
+Fixes saves that could erase menu assignments. No settings change.
 
-= 1.1.3 =
-Compatibility update for WordPress 7.1.
-
-= 1.1.2 =
-Renamed to Archinest Sidebar Categories. Your saved arrangement is kept.
-
-= 1.1.1 =
-Fixes long group names breaking mid-word, makes the group hierarchy visible, and shows which category each filter result belongs to.
-
-= 1.1.0 =
-Adds a filter box to the sidebar, scrolls a group to the top when you open it, and stops long group names being cut off.
-
-= 1.0.3 =
-Fixes an update appearing to apply while the old stylesheet was still served, on servers with a stale OPcache.
-
-= 1.0.2 =
-Indents group members so the hierarchy is visible, and fixes group names that stayed clipped after updating from 1.0.0.
-
-= 1.0.1 =
-Recognises MultiVendorX, WoodMart, WPML and CookieYes, fixes the Comments menu label, and shortens the default group names so they fit the sidebar. Groups you renamed are left as you set them.
-
-= 1.0.0 =
-Initial release.
+= 1.1.5 =
+First release in the WordPress.org plugin directory.

@@ -1,9 +1,8 @@
 <?php
 /**
  * Plugin Name:       Archinest Sidebar Categories
- * Plugin URI:        https://www.archinest.net/wp-plugins
  * Description:       Groups WordPress admin menu items into named, collapsible categories. Auto-sorts known plugins and lets you rearrange everything by drag and drop.
- * Version:           1.1.4
+ * Version:           1.1.6
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Moamen Elabd
@@ -50,13 +49,21 @@ if ( defined( 'AMORG_VERSION' ) ) {
 	add_action(
 		'admin_notices',
 		function () {
-			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Archinest Sidebar Categories is installed twice. Deactivate the older copy; your saved groups carry over.', 'archinest-sidebar-categories' ) . '</p></div>';
+			// Only on the Plugins screen, where the duplicate is dealt with, and
+			// only for someone who can deactivate it.
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+			if ( ! $screen || 'plugins' !== $screen->id || ! current_user_can( 'activate_plugins' ) ) {
+				return;
+			}
+
+			echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'Archinest Sidebar Categories is installed twice. Deactivate the older copy; your saved groups carry over.', 'archinest-sidebar-categories' ) . '</p></div>';
 		}
 	);
 	return;
 }
 
-define( 'AMORG_VERSION', '1.1.4' );
+define( 'AMORG_VERSION', '1.1.6' );
 define( 'AMORG_MIN_PHP', '7.4' );
 define( 'AMORG_MIN_WP', '6.4' );
 define( 'AMORG_PLUGIN_FILE', __FILE__ );
@@ -101,6 +108,15 @@ if ( ! function_exists( 'amorg_render_requirement_notice' ) ) {
 			return;
 		}
 
+		// The plugin did not load, so it has no screen of its own to explain
+		// this on. The Plugins screen is where it is activated and fixed, so
+		// that is the only place the notice appears.
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		if ( ! $screen || 'plugins' !== $screen->id ) {
+			return;
+		}
+
 		if ( 'php' === $unmet ) {
 			$message = sprintf(
 				/* translators: 1: Required PHP version, 2: PHP version running on the server. */
@@ -118,7 +134,7 @@ if ( ! function_exists( 'amorg_render_requirement_notice' ) ) {
 		}
 
 		printf(
-			'<div class="notice notice-error"><p>%s</p></div>',
+			'<div class="notice notice-error is-dismissible"><p>%s</p></div>',
 			esc_html( $message )
 		);
 	}

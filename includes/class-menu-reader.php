@@ -120,6 +120,15 @@ final class Menu_Reader {
 			}
 
 			/*
+			 * Skip the group header rows this plugin injects into the menu
+			 * itself. They are not real menu items and must never be offered
+			 * for grouping.
+			 */
+			if ( 0 === strpos( $item['slug'], 'amorg-header-' ) ) {
+				continue;
+			}
+
+			/*
 			 * A duplicate slug is a bug in whichever plugin registered it, but
 			 * it happens. Keep the first occurrence: that is the one core's
 			 * array_flip() in the menu_order pipeline will honour, so matching

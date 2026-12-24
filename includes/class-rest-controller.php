@@ -77,9 +77,10 @@ final class Rest_Controller {
 					'permission_callback' => array( __CLASS__, 'can_save_site_layout' ),
 					'args'                => array(
 						'layout' => array(
-							'required'    => true,
-							'type'        => 'object',
-							'description' => 'The layout to store.',
+							'required'          => true,
+							'type'              => 'object',
+							'description'       => 'The layout to store.',
+							'validate_callback' => array( __CLASS__, 'validate_layout' ),
 						),
 					),
 				),
@@ -96,9 +97,10 @@ final class Rest_Controller {
 					'permission_callback' => array( __CLASS__, 'can_personalise' ),
 					'args'                => array(
 						'layout' => array(
-							'required'    => true,
-							'type'        => 'object',
-							'description' => 'The personal layout to store.',
+							'required'          => true,
+							'type'              => 'object',
+							'description'       => 'The personal layout to store.',
+							'validate_callback' => array( __CLASS__, 'validate_layout' ),
 						),
 					),
 				),
@@ -108,6 +110,29 @@ final class Rest_Controller {
 					'permission_callback' => array( __CLASS__, 'can_personalise' ),
 				),
 			)
+		);
+	}
+
+	/**
+	 * Rejects a layout payload that is not an object with a list of groups.
+	 *
+	 * Without this a malformed body would reach the repository, which refuses it
+	 * too, but the caller would be told the save worked.
+	 *
+	 * @since 1.1.6
+	 *
+	 * @param mixed $value Submitted layout.
+	 * @return true|\WP_Error
+	 */
+	public static function validate_layout( $value ) {
+		if ( is_array( $value ) && ! empty( $value['groups'] ) && is_array( $value['groups'] ) ) {
+			return true;
+		}
+
+		return new \WP_Error(
+			'amorg_invalid_layout',
+			__( 'The layout must be an object with a non-empty list of groups.', 'archinest-sidebar-categories' ),
+			array( 'status' => 400 )
 		);
 	}
 
