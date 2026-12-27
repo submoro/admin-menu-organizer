@@ -50,7 +50,7 @@ final class Test_Hardening extends TestCase {
 
 		preg_match_all( '/update_option\(\s*Plugin::OPTION_(?:LAYOUT|ROLE_LAYOUTS),[^;]*;/', $source, $calls );
 
-		$this->assertCount( 3, $calls[0] );
+		$this->assertCount( 4, $calls[0] );
 
 		foreach ( $calls[0] as $call ) {
 			$this->assertStringContainsString( ', false )', $call );

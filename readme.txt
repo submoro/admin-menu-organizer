@@ -4,7 +4,7 @@ Tags: admin menu, menu order, sidebar, accordion, admin
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,10 @@ Your sidebar returns to exactly how WordPress renders it by default, with no res
 
 == Changelog ==
 
+= 1.1.7 =
+* Fixed: settings are now saved after the admin menu is built, so saving the Groups tab can no longer clear item assignments. The Groups tab only changes names, icons, order and open state.
+* Fixed: saving the Roles tab no longer re-copies the site layout over a role that already has its own layout, and a new role copy keeps every assigned item.
+
 = 1.1.6 =
 * Fixed: saving a layout could erase your menu assignments. A save sent from outside the settings screen, such as a REST request, or one with missing or invalid data, is now checked against what is already stored and merged into it. Groups and items the request does not mention are kept, and an unusable request changes nothing.
 * Fixed: saving a role preset or a personal layout follows the same rules, and items belonging to a plugin that is temporarily deactivated keep their group.
@@ -130,6 +134,9 @@ Your sidebar returns to exactly how WordPress renders it by default, with no res
 * First release in the WordPress.org plugin directory.
 
 == Upgrade Notice ==
+
+= 1.1.7 =
+Fixes two saves that could clear menu or role assignments. No settings change.
 
 = 1.1.6 =
 Fixes saves that could erase menu assignments. No settings change.

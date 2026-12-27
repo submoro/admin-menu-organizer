@@ -269,6 +269,86 @@ final class Layout_Repository {
 	}
 
 	/**
+	 * Gives a role its own copy of the site-wide layout.
+	 *
+	 * The copy is taken from the stored site layout as it is in the database,
+	 * not from site_layout(), which filters assignments against the live menu
+	 * and would copy empty groups whenever the menu has not been built.
+	 *
+	 * A role that already has a preset is left untouched, so saving the Roles
+	 * tab never overwrites assignments an administrator has made for a role.
+	 * When no site layout is stored, the auto-detected layout is used, but only
+	 * when the live menu is usable; otherwise nothing is written.
+	 *
+	 * @since 1.1.7
+	 *
+	 * @param string      $role   Role slug.
+	 * @param Menu_Reader $reader Reader over the live menu.
+	 * @return bool Whether a preset was written.
+	 */
+	public static function copy_site_to_role( string $role, Menu_Reader $reader ): bool {
+		$role = Layout_Sanitizer::sanitize_key( $role );
+
+		if ( '' === $role || ! self::role_exists( $role ) ) {
+			return false;
+		}
+
+		$presets = get_option( Plugin::OPTION_ROLE_LAYOUTS, array() );
+
+		if ( is_array( $presets ) && isset( $presets[ $role ] ) ) {
+			$existing = Migrations::migrate( $presets[ $role ] );
+
+			if ( ! empty( $existing['groups'] ) ) {
+				return false;
+			}
+		}
+
+		$source = Migrations::migrate( get_option( Plugin::OPTION_LAYOUT, array() ) );
+
+		if ( empty( self::stored_slugs( $source ) ) ) {
+			if ( ! $reader->is_usable() ) {
+				return false;
+			}
+
+			$source = self::auto_detected( $reader );
+		}
+
+		$slugs = self::stored_slugs( $source );
+
+		if ( empty( $slugs ) ) {
+			return false;
+		}
+
+		// The source is the stored site layout, already trusted data, so its own
+		// assignments are valid here even when the live menu is not built.
+		$layout = Layout_Sanitizer::sanitize(
+			$source,
+			Categories::ids(),
+			array_merge( $reader->organizable_slugs(), $slugs )
+		);
+
+		$defaults = array();
+
+		foreach ( Categories::definitions() as $definition ) {
+			$defaults[ $definition['id'] ] = $definition['label'];
+		}
+
+		$layout = Migrations::normalise_labels( $layout, $defaults );
+
+		if ( empty( self::stored_slugs( $layout ) ) ) {
+			return false;
+		}
+
+		$presets          = is_array( $presets ) ? $presets : array();
+		$presets[ $role ] = $layout;
+
+		update_option( Plugin::OPTION_ROLE_LAYOUTS, $presets, false );
+		self::flush();
+
+		return true;
+	}
+
+	/**
 	 * Deletes a role preset, so that role falls back to the site-wide layout.
 	 *
 	 * @since 1.0.0
@@ -562,6 +642,20 @@ final class Layout_Repository {
 		$known    = Categories::ids();
 		$existing = Layout_Sanitizer::sanitize( Migrations::migrate( $stored ), $known, self::stored_slugs( $stored ) );
 		$incoming = Migrations::migrate( $raw );
+
+		/*
+		 * Without a built admin menu (REST, cron, admin-post) an empty item
+		 * list cannot be told apart from a list emptied by reading a menu that
+		 * does not exist yet, so it is treated as "not sent" and the stored
+		 * assignments are kept. Items can still be moved into another group.
+		 */
+		if ( ! $reader->is_usable() && isset( $incoming['groups'] ) && is_array( $incoming['groups'] ) ) {
+			foreach ( $incoming['groups'] as $index => $group ) {
+				if ( is_array( $group ) && isset( $group['items'] ) && array() === $group['items'] ) {
+					unset( $incoming['groups'][ $index ]['items'] );
+				}
+			}
+		}
 
 		$prior = array();
 
