@@ -43,8 +43,8 @@ msgstr ""
 msgid "Add %s to any admin URL to turn the plugin off for that one page load."
 msgstr ""
 
+#: includes/admin/class-settings-page.php:211
 #: includes/admin/views/page.php:29
-#: includes/admin/class-settings-page.php:202
 msgid "Advanced"
 msgstr ""
 
@@ -56,13 +56,17 @@ msgstr ""
 msgid "Appearance"
 msgstr ""
 
+#: archinest-sidebar-categories.php:60
+msgid "Archinest Sidebar Categories is installed twice. Deactivate the older copy; your saved groups carry over."
+msgstr ""
+
 #. translators: 1: Required PHP version, 2: PHP version running on the server.
-#: archinest-sidebar-categories.php:85
+#: archinest-sidebar-categories.php:123
 msgid "Archinest Sidebar Categories requires PHP %1$s or newer. This site is running PHP %2$s, so the plugin has not been loaded."
 msgstr ""
 
 #. translators: 1: Required WordPress version, 2: WordPress version running on the site.
-#: archinest-sidebar-categories.php:92
+#: archinest-sidebar-categories.php:130
 msgid "Archinest Sidebar Categories requires WordPress %1$s or newer. This site is running WordPress %2$s, so the plugin has not been loaded."
 msgstr ""
 
@@ -163,9 +167,9 @@ msgstr ""
 msgid "Group name"
 msgstr ""
 
-#: includes/admin/views/tab-groups.php:34
+#: includes/admin/class-settings-page.php:209
 #: includes/admin/views/page.php:27
-#: includes/admin/class-settings-page.php:200
+#: includes/admin/views/tab-groups.php:34
 msgid "Groups"
 msgstr ""
 
@@ -198,8 +202,8 @@ msgstr ""
 msgid "Items in %s"
 msgstr ""
 
+#: includes/admin/class-settings-page.php:208
 #: includes/admin/views/page.php:26
-#: includes/admin/class-settings-page.php:199
 msgid "Layout"
 msgstr ""
 
@@ -294,12 +298,12 @@ msgstr ""
 msgid "Personal layouts"
 msgstr ""
 
+#: includes/admin/class-settings-page.php:215
 #: includes/admin/views/page.php:33
-#: includes/admin/class-settings-page.php:206
 msgid "Personalise my menu"
 msgstr ""
 
-#: includes/class-rest-controller.php:169
+#: includes/class-rest-controller.php:194
 msgid "Personalising your menu is not available on this site."
 msgstr ""
 
@@ -336,8 +340,8 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
+#: includes/admin/class-settings-page.php:210
 #: includes/admin/views/page.php:28
-#: includes/admin/class-settings-page.php:201
 msgid "Roles"
 msgstr ""
 
@@ -365,8 +369,8 @@ msgstr ""
 msgid "Security & Backup"
 msgstr ""
 
+#: includes/admin/class-settings-page.php:133
 #: includes/admin/views/tab-groups.php:37
-#: includes/admin/class-settings-page.php:124
 msgid "Settings"
 msgstr ""
 
@@ -374,9 +378,9 @@ msgstr ""
 msgid "Shield"
 msgstr ""
 
-#: includes/admin/views/page.php:37
+#: includes/admin/class-settings-page.php:101
 #: includes/admin/class-settings-page.php:102
-#: includes/admin/class-settings-page.php:103
+#: includes/admin/views/page.php:37
 msgid "Sidebar Categories"
 msgstr ""
 
@@ -392,15 +396,19 @@ msgstr ""
 msgid "Starts open"
 msgstr ""
 
-#: includes/admin/class-settings-page.php:604
+#: includes/admin/class-settings-page.php:611
 msgid "That layout could not be imported. Check that it is the JSON produced by the export button."
 msgstr ""
 
-#: includes/admin/class-settings-page.php:596
+#: includes/admin/class-settings-page.php:603
 msgid "The layout has been reset to the automatically detected default."
 msgstr ""
 
-#: includes/admin/class-settings-page.php:600
+#: includes/class-rest-controller.php:134
+msgid "The layout must be an object with a non-empty list of groups."
+msgstr ""
+
+#: includes/admin/class-settings-page.php:607
 msgid "The layout was imported."
 msgstr ""
 
@@ -440,27 +448,27 @@ msgstr ""
 msgid "Why items were grouped this way"
 msgstr ""
 
-#: includes/admin/class-settings-page.php:221
+#: includes/admin/class-settings-page.php:230
 msgid "You are not allowed to access this page."
 msgstr ""
 
-#: includes/class-rest-controller.php:150
+#: includes/class-rest-controller.php:175
 msgid "You are not allowed to change the site-wide menu layout."
 msgstr ""
 
-#: includes/admin/class-settings-page.php:309
+#: includes/admin/class-settings-page.php:318
 msgid "You are not allowed to change these settings."
 msgstr ""
 
-#: includes/admin/class-settings-page.php:324
+#: includes/admin/class-settings-page.php:333
 msgid "You are not allowed to personalise your menu."
 msgstr ""
 
-#: includes/class-rest-controller.php:131
+#: includes/class-rest-controller.php:156
 msgid "You must be signed in to save your menu state."
 msgstr ""
 
-#: includes/admin/class-settings-page.php:592
+#: includes/admin/class-settings-page.php:599
 msgid "Your changes have been saved."
 msgstr ""
 

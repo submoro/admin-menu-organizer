@@ -69,7 +69,6 @@ final class Settings_Page {
 	 */
 	public static function register(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'add_page' ) );
-		add_action( 'admin_init', array( __CLASS__, 'handle_post' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_filter( 'plugin_action_links_' . AMORG_PLUGIN_BASENAME, array( __CLASS__, 'action_links' ) );
 	}
@@ -98,13 +97,23 @@ final class Settings_Page {
 		 */
 		$capability = Capabilities::current_user_can_manage() ? Capabilities::MANAGE : Capabilities::PERSONALISE;
 
-		add_options_page(
+		$hook_suffix = add_options_page(
 			__( 'Sidebar Categories', 'archinest-sidebar-categories' ),
 			__( 'Sidebar Categories', 'archinest-sidebar-categories' ),
 			$capability,
 			self::SLUG,
 			array( __CLASS__, 'render' )
 		);
+
+		/*
+		 * Form posts are handled on this screen's load hook, not on admin_init.
+		 * The load hook only fires on this page and only after the admin menu
+		 * has been built, so every save reads the real menu. admin_init also
+		 * fires on admin-post.php and admin-ajax.php, where the menu is empty.
+		 */
+		if ( is_string( $hook_suffix ) && '' !== $hook_suffix ) {
+			add_action( 'load-' . $hook_suffix, array( __CLASS__, 'handle_post' ) );
+		}
 	}
 
 	/**
@@ -253,7 +262,7 @@ final class Settings_Page {
 
 			case 'save_groups':
 				self::require_site_nonce();
-				Layout_Repository::save_site_layout( self::posted_groups( $reader ), $reader );
+				Layout_Repository::save_site_layout( self::posted_groups(), $reader );
 				self::redirect( 'groups', 'saved' );
 				break;
 
@@ -417,23 +426,17 @@ final class Settings_Page {
 	}
 
 	/**
-	 * Reads posted group settings, merging them over the current assignments.
+	 * Reads posted group settings: order, label, icon and open state.
+	 *
+	 * The Groups tab does not edit item assignments, so no items list is sent.
+	 * Layout_Repository then keeps every group's stored items exactly as they
+	 * are, instead of rewriting them from a read of the live menu.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Menu_Reader $reader Reader over the live menu.
 	 * @return array Raw layout, for Layout_Sanitizer to validate.
 	 */
-	private static function posted_groups( Menu_Reader $reader ): array {
-		$current = Layout_Repository::site_layout( $reader );
-		$items   = array();
-
-		foreach ( (array) ( $current['groups'] ?? array() ) as $group ) {
-			if ( isset( $group['id'] ) ) {
-				$items[ $group['id'] ] = (array) ( $group['items'] ?? array() );
-			}
-		}
-
+	private static function posted_groups(): array {
 		$order  = self::posted_text( 'amorg_group_order' );
 		$labels = self::posted_map( 'amorg_group_label' );
 		$icons  = self::posted_map( 'amorg_group_icon' );
@@ -460,7 +463,6 @@ final class Settings_Page {
 				'label'        => $labels[ $group_id ] ?? '',
 				'icon'         => $icons[ $group_id ] ?? '',
 				'default_open' => ! empty( $open[ $group_id ] ),
-				'items'        => $items[ $group_id ] ?? array(),
 			);
 		}
 
@@ -492,9 +494,10 @@ final class Settings_Page {
 			}
 
 			if ( 'copy' === $source ) {
-				// Snapshot the current site-wide layout into this role, giving the
-				// administrator a starting point to diverge from.
-				Layout_Repository::save_role_layout( $role, Layout_Repository::site_layout( $reader ), $reader );
+				// Snapshot the stored site-wide layout into this role, giving the
+				// administrator a starting point to diverge from. A role that
+				// already has its own copy keeps it unchanged.
+				Layout_Repository::copy_site_to_role( $role, $reader );
 			}
 		}
 	}

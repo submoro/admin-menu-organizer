@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Archinest Sidebar Categories
  * Description:       Groups WordPress admin menu items into named, collapsible categories. Auto-sorts known plugins and lets you rearrange everything by drag and drop.
- * Version:           1.1.6
+ * Version:           1.1.7
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Moamen Elabd
@@ -63,7 +63,7 @@ if ( defined( 'AMORG_VERSION' ) ) {
 	return;
 }
 
-define( 'AMORG_VERSION', '1.1.6' );
+define( 'AMORG_VERSION', '1.1.7' );
 define( 'AMORG_MIN_PHP', '7.4' );
 define( 'AMORG_MIN_WP', '6.4' );
 define( 'AMORG_PLUGIN_FILE', __FILE__ );

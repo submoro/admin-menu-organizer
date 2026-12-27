@@ -313,4 +313,110 @@ final class Test_Layout_Repository_Save extends TestCase {
 			)
 		);
 	}
+
+	/**
+	 * A Groups tab save (no items lists) keeps every assignment.
+	 *
+	 * Regression for the 1.1.6 review: the Groups tab used to send items read
+	 * from the live menu, which is empty before the menu is built.
+	 */
+	public function test_groups_tab_save_keeps_assignments(): void {
+		$payload = array(
+			'schema' => 1,
+			'groups' => array(
+				array(
+					'id'           => 'tools',
+					'label'        => 'Admin Tools',
+					'icon'         => 'dashicons-admin-tools',
+					'default_open' => true,
+				),
+				array(
+					'id'           => 'content',
+					'label'        => 'My Content',
+					'icon'         => 'dashicons-admin-post',
+					'default_open' => false,
+				),
+			),
+		);
+
+		$saved = Layout_Repository::save_site_layout( $payload, $this->rest_reader() );
+
+		$this->assertSame( array( 'edit.php', 'upload.php' ), $this->items_of( $saved, 'content' ) );
+		$this->assertSame( array( 'options-general.php' ), $this->items_of( $saved, 'tools' ) );
+		$this->assertSame( 'tools', $saved['groups'][0]['id'] );
+	}
+
+	/**
+	 * Empty item lists sent while no admin menu is built do not erase anything.
+	 */
+	public function test_empty_lists_without_menu_keep_assignments(): void {
+		$payload = array(
+			'schema' => 2,
+			'groups' => array(
+				array(
+					'id'    => 'content',
+					'items' => array(),
+				),
+				array(
+					'id'    => 'tools',
+					'items' => array(),
+				),
+			),
+		);
+
+		Layout_Repository::save_site_layout( $payload, $this->rest_reader() );
+
+		$stored = Fake_Store::$options[ Plugin::OPTION_LAYOUT ];
+		$this->assertSame( array( 'edit.php', 'upload.php' ), $this->items_of( $stored, 'content' ) );
+		$this->assertSame( array( 'options-general.php' ), $this->items_of( $stored, 'tools' ) );
+	}
+
+	/**
+	 * Copying the site layout to a role keeps its items without a built menu.
+	 */
+	public function test_copy_site_to_role_keeps_items_without_menu(): void {
+		$this->assertTrue( Layout_Repository::copy_site_to_role( 'editor', $this->rest_reader() ) );
+
+		$preset = Fake_Store::$options[ Plugin::OPTION_ROLE_LAYOUTS ]['editor'];
+		$this->assertSame( array( 'edit.php', 'upload.php' ), $this->items_of( $preset, 'content' ) );
+		$this->assertSame( array( 'options-general.php' ), $this->items_of( $preset, 'tools' ) );
+	}
+
+	/**
+	 * Saving the Roles tab again never overwrites an existing role preset.
+	 */
+	public function test_copy_site_to_role_keeps_existing_preset(): void {
+		$custom = array(
+			'schema' => 2,
+			'groups' => array(
+				array(
+					'id'    => 'tools',
+					'items' => array( 'edit.php' ),
+				),
+			),
+		);
+
+		Fake_Store::$options[ Plugin::OPTION_ROLE_LAYOUTS ] = array( 'editor' => $custom );
+
+		$this->assertFalse( Layout_Repository::copy_site_to_role( 'editor', $this->rest_reader() ) );
+		$this->assertSame( $custom, Fake_Store::$options[ Plugin::OPTION_ROLE_LAYOUTS ]['editor'] );
+	}
+
+	/**
+	 * With no site layout stored and no menu built, nothing is written.
+	 */
+	public function test_copy_site_to_role_writes_nothing_from_empty_menu(): void {
+		Fake_Store::$options = array();
+
+		$this->assertFalse( Layout_Repository::copy_site_to_role( 'editor', $this->rest_reader() ) );
+		$this->assertArrayNotHasKey( Plugin::OPTION_ROLE_LAYOUTS, Fake_Store::$options );
+	}
+
+	/**
+	 * Unknown roles are ignored.
+	 */
+	public function test_copy_site_to_role_rejects_unknown_role(): void {
+		$this->assertFalse( Layout_Repository::copy_site_to_role( 'no_such_role', $this->rest_reader() ) );
+		$this->assertArrayNotHasKey( Plugin::OPTION_ROLE_LAYOUTS, Fake_Store::$options );
+	}
 }
